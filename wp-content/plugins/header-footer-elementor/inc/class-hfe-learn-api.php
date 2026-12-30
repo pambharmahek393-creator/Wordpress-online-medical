@@ -58,6 +58,33 @@ class HFE_Learn_API extends WP_REST_Controller {
     }
 
     /**
+     * Get the widget search keywords the Learn tab is allowed to pass to the editor.
+     *
+     * The `uae_widgets` URL parameter is copied into the Elementor panel search box,
+     * which Elementor renders unescaped in its empty state, so only these fixed
+     * keywords may ever reach it.
+     *
+     * @since 2.9.10
+     * @return string[]
+     */
+    private function get_allowed_widget_keywords() {
+        return array( 'header', 'footer', 'info card', 'basic posts' );
+    }
+
+    /**
+     * Validate a widget search keyword against the allowlist.
+     *
+     * @since 2.9.10
+     * @param string $keyword Raw keyword.
+     * @return string Lowercased keyword if allowed, empty string otherwise.
+     */
+    private function get_valid_widget_keyword( $keyword ) {
+        $keyword = strtolower( trim( (string) $keyword ) );
+
+        return in_array( $keyword, $this->get_allowed_widget_keywords(), true ) ? $keyword : '';
+    }
+
+    /**
      * Add Elementor widget search functionality.
      *
      * Enqueues inline JavaScript to handle widget search and auto-click in Elementor editor.
@@ -66,23 +93,23 @@ class HFE_Learn_API extends WP_REST_Controller {
      * @return void
      */
     public function uae_elementor_widget_search() {
+        // Read-only UI hint for the editor; the value is restricted to a fixed allowlist below.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $raw_keyword = isset( $_GET['uae_widgets'] ) ? sanitize_text_field( wp_unslash( $_GET['uae_widgets'] ) ) : '';
+        $keyword     = $this->get_valid_widget_keyword( $raw_keyword );
+
+        if ( '' === $keyword ) {
+            return;
+        }
+
         wp_add_inline_script(
             'elementor-editor',
-            "(function () {
+            '(function () {
+                const lowerKeyword = ' . wp_json_encode( $keyword ) . ";
+
                 jQuery(window).on('elementor:init', function () {
-                    const params = new URLSearchParams(window.location.search);
-                    let keyword = params.get('uae_widgets');
-
-                    if (!keyword) {
-                        return;
-                    }
-
-                    const lowerKeyword = keyword.toLowerCase();
                     const skipClick = ( lowerKeyword === 'header' || lowerKeyword === 'footer' );
-
-                    if ( skipClick ) {
-                        keyword = 'uae';
-                    }
+                    const keyword = skipClick ? 'uae' : lowerKeyword;
 
                     let attempts = 0;
                     const maxAttempts = 40;
@@ -101,10 +128,13 @@ class HFE_Learn_API extends WP_REST_Controller {
                             return;
                         }
 
-                        searchInput.value = keyword;
-                        searchInput.dispatchEvent(
-                            new Event('input', { bubbles: true })
-                        );
+                        // Fill the search box once; later ticks only look for the widget to click.
+                        if ( searchInput.value !== keyword ) {
+                            searchInput.value = keyword;
+                            searchInput.dispatchEvent(
+                                new Event('input', { bubbles: true })
+                            );
+                        }
 
                         if ( skipClick ) {
                             clearInterval(interval);
@@ -278,7 +308,7 @@ class HFE_Learn_API extends WP_REST_Controller {
 
         // Get keyword from request.
         $uae_widgets = isset( $_GET['uae_widgets'] )
-            ? sanitize_text_field( wp_unslash( $_GET['uae_widgets'] ) )
+            ? $this->get_valid_widget_keyword( sanitize_text_field( wp_unslash( $_GET['uae_widgets'] ) ) )
             : '';
 
         $existing = get_posts(

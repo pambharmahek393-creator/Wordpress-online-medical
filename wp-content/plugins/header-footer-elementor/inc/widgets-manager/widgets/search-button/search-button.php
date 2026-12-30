@@ -17,6 +17,7 @@ use Elementor\Core\Kits\Documents\Tabs\Global_Colors;
 use Elementor\Group_Control_Border;
 
 use HFE\WidgetsManager\Base\Common_Widget;
+use HFE\WidgetsManager\Base\HFE_Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;   // Exit if accessed directly.
@@ -109,7 +110,9 @@ class Search_Button extends Common_Widget {
 	 * @return bool True for dynamic content, false for static content.
 	 */
 	protected function is_dynamic_content(): bool { // phpcs:ignore
-		return false; 
+		// The search field prints the current request's search query, so the
+		// rendered HTML must never be cached and reused for other visitors.
+		return true;
 	}
 
 	/**
@@ -1033,7 +1036,7 @@ class Search_Button extends Common_Widget {
 				'type'        => 'search',
 				'name'        => 's',
 				'title'       => __( 'Search', 'header-footer-elementor' ),
-				'value'       => get_search_query(),
+				'value'       => HFE_Helper::neutralize_shortcode_brackets( get_search_query() ),
 
 			]
 		);

@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit49ecd911e50ba2372594730a032715fe
+class ComposerStaticInit1a8cd92dc16d3eb818d73beaa34eeb96
 {
     public static $files = array (
         'a8fea8b4399cbd13660b53857806df1f' => __DIR__ . '/..' . '/elementor/elementor-mcp-composer/runner.php',
@@ -263,9 +263,9 @@ class ComposerStaticInit49ecd911e50ba2372594730a032715fe
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit49ecd911e50ba2372594730a032715fe::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit49ecd911e50ba2372594730a032715fe::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit49ecd911e50ba2372594730a032715fe::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit1a8cd92dc16d3eb818d73beaa34eeb96::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit1a8cd92dc16d3eb818d73beaa34eeb96::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit1a8cd92dc16d3eb818d73beaa34eeb96::$classMap;
 
         }, null, ClassLoader::class);
     }

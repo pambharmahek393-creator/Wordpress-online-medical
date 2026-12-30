@@ -17,6 +17,7 @@ use Elementor\Modules\DynamicTags\Module as TagsModule;
 
 use HFE\WidgetsManager\Widgets_Loader;
 use HFE\WidgetsManager\Base\Common_Widget;
+use HFE\WidgetsManager\Base\HFE_Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;   // Exit if accessed directly.
@@ -788,7 +789,7 @@ class Breadcrumbs_Widget extends Common_Widget {
 	
 			} elseif ( is_search() ) {
 				$breadcrumbs[] = [
-					'title' => $defaults['search_title'] . get_search_query(),
+					'title' => $defaults['search_title'] . HFE_Helper::neutralize_shortcode_brackets( get_search_query() ),
 					'url'   => '',
 					'class' => 'hfe-breadcrumbs-last',
 				];

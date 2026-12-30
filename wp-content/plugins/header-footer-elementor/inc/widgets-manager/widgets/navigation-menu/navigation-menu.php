@@ -1918,6 +1918,8 @@ class Navigation_Menu extends Common_Widget {
 			$settings['dropdown_close_icon'],
 		];
 
+		// Icons are decorative: the surrounding toggle/close control is the
+		// single focusable element, so the icons carry no tabindex.
 		foreach ( $icon_settings as $icon ) {
 			if ( $this->is_elementor_updated() ) {
 				ob_start();
@@ -1925,12 +1927,11 @@ class Navigation_Menu extends Common_Widget {
 					$icon,
 					[
 						'aria-hidden' => 'true',
-						'tabindex'    => '0',
 					]
 				);
 				$menu_icon = ob_get_clean();
 			} else {
-				$menu_icon = '<i class="' . esc_attr( $icon ) . '" aria-hidden="true" tabindex="0"></i>';
+				$menu_icon = '<i class="' . esc_attr( $icon ) . '" aria-hidden="true"></i>';
 			}
 
 			array_push( $icons, $menu_icon );
@@ -1988,9 +1989,12 @@ class Navigation_Menu extends Common_Widget {
 			}
 
 			?>
-			<div class="hfe-nav-menu__toggle elementor-clickable hfe-flyout-trigger" tabindex="0" role="button" aria-label="<?php esc_attr_e( 'Menu Toggle', 'header-footer-elementor' ); ?>">
+			<div class="hfe-nav-menu__toggle elementor-clickable hfe-flyout-trigger" tabindex="0" role="button" aria-expanded="false" aria-label="<?php esc_attr_e( 'Menu Toggle', 'header-footer-elementor' ); ?>">
 					<div class="hfe-nav-menu-icon">
-						<?php echo isset( $menu_close_icons[0] ) ? $menu_close_icons[0] : ''; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php
+						// The wrapper is the focusable control; drop the icon's own tab stop.
+						echo isset( $menu_close_icons[0] ) ? str_replace( 'tabindex="0"', '', $menu_close_icons[0] ) : ''; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						?>
 					</div>
 				</div>
 			<div <?php $this->print_render_attribute_string( 'hfe-flyout' ); ?> >
@@ -2001,8 +2005,8 @@ class Navigation_Menu extends Common_Widget {
 							<nav <?php $this->print_render_attribute_string( 'hfe-nav-menu' ); ?>>
 								<?php echo wp_nav_menu( $args ); ?>
 							</nav>
-							<div class="elementor-clickable hfe-flyout-close" tabindex="0">
-								<?php echo isset( $menu_close_icons[1] ) ? $menu_close_icons[1] : ''; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<div class="elementor-clickable hfe-flyout-close" tabindex="0" role="button" aria-label="<?php esc_attr_e( 'Close Menu', 'header-footer-elementor' ); ?>">
+								<?php echo isset( $menu_close_icons[1] ) ? str_replace( 'tabindex="0"', '', $menu_close_icons[1] ) : ''; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							</div>
 						</div>
 					</div>
@@ -2065,7 +2069,7 @@ class Navigation_Menu extends Common_Widget {
 
 			?>
 			<div <?php $this->print_render_attribute_string( 'hfe-main-menu' ); ?>>
-				<div role="button" class="hfe-nav-menu__toggle elementor-clickable" tabindex="0" aria-label="<?php esc_attr_e( 'Menu Toggle', 'header-footer-elementor' ); ?>">
+				<div role="button" class="hfe-nav-menu__toggle elementor-clickable" tabindex="0" aria-expanded="false" aria-label="<?php esc_attr_e( 'Menu Toggle', 'header-footer-elementor' ); ?>">
 					<span class="screen-reader-text"><?php esc_html_e( 'Menu', 'header-footer-elementor' ); ?></span>
 					<div class="hfe-nav-menu-icon">
 						<?php

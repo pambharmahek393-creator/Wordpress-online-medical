@@ -223,6 +223,14 @@ div.hfe-nav-menu,
     left: 100%;
 }
 
+/* RTL: open nested submenus to the left, matching the flipped arrow. Scoped to
+   the Horizontal menu bar: not the flyout (the rule above), and not the mobile
+   dropdown, whose nav keeps the Horizontal class but nests submenus in flow. */
+.rtl .hfe-nav-menu__layout-horizontal:not(.hfe-dropdown) .hfe-nav-menu .menu-item-has-children .menu-item-has-children .sub-menu {
+    left: auto;
+    right: 100%;
+}
+
 .hfe-nav-menu__layout-horizontal .hfe-nav-menu .menu-item-has-children:hover > .sub-menu,
 .hfe-nav-menu__layout-horizontal .hfe-nav-menu .menu-item-has-children.focus > .sub-menu {
     visibility: visible;

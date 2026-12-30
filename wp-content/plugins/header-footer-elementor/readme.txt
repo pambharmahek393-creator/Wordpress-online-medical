@@ -4,7 +4,7 @@ Tags: elementor, elementor addons, elementor widgets, elementor templates, heade
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.9.9
+Stable tag: 2.9.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -353,6 +353,21 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 ---
 
 == Changelog ==
+= 2.9.10 =
+- Fix: Security - A security vulnerability in UAE has been identified and patched. We recommend updating to 2.9.10 immediately. Props to Lavish Gangwar for responsibly disclosing this to our team.
+- Fix: Security - A security vulnerability in UAE has been identified and patched. We recommend updating to 2.9.10 immediately. Props to Jose Miguel Lopez Ondre (xpnt) for responsibly disclosing this to our team.
+- Fix: Nav Menu - Pressing Escape now closes an open dropdown, submenu or Flyout and returns keyboard focus to the menu toggle or the parent menu item. Submenus that open on mouse hover can also be dismissed with Escape.
+- Fix: Nav Menu - The Space key now opens and closes the menu toggle, the Flyout and submenus, the same as Enter, without scrolling the page.
+- Fix: Nav Menu - Screen readers now announce the correct open or closed state for the menu toggle and for submenus, including submenus opened on hover and submenus closed by moving to another menu item.
+- Fix: Nav Menu - The menu and close icons are no longer extra keyboard stops, and focus stays on the menu toggle instead of jumping to the top of the page when the mobile menu closes.
+- Fix: Nav Menu - Tabbing onto the Flyout menu button no longer opens or closes the Flyout by itself, and its close button is now announced as "Close Menu".
+- Fix: Nav Menu - In the Expanded layout, the Up and Down arrow keys now move through every menu item, including items inside open submenus.
+- Fix: Nav Menu - Closing a submenu now also hides the submenus inside it, so hidden links no longer block clicks on the items below, and opening one submenu closes every other open one.
+- Fix: Nav Menu - Closing the menu with its toggle now also closes any submenu left open inside it, so its hidden links can no longer be reached with the Tab key or clicked.
+- Fix: Nav Menu - Closing a submenu with Enter or Space now hides it even while the mouse pointer is over it, and screen readers announce it as closed.
+- Fix: Nav Menu - In right-to-left languages, third-level submenus in the Horizontal menu now open to the left, the same way their arrow points.
+- Fix: Search - The search box now always shows the visitor's own search term instead of a term searched earlier by someone else.
+
 = 2.9.9 =
 - New: Nav Menu - Added Border Color options for the menu toggle and close icon, with separate normal and hover colors, so the border no longer disappears when the hover color matches the background.
 - Improvement: WordPress 7.2 compatibility.

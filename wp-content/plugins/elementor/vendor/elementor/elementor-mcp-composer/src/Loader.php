@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Loader {
 
+	const SERVER_BOOTSTRAP_PRIORITY = 20;
+
 	/**
 	 * Initialize the package.
 	 *
@@ -34,7 +36,7 @@ class Loader {
 	 */
 	public static function define_constants(): void {
 		if ( ! defined( 'ELEMENTOR_MCP_COMPOSER_VERSION' ) ) {
-			define( 'ELEMENTOR_MCP_COMPOSER_VERSION', '1.0.22' );
+			define( 'ELEMENTOR_MCP_COMPOSER_VERSION', '1.0.24' );
 		}
 
 		if ( ! defined( 'ELEMENTOR_MCP_ONBOARDING_FASTLANE' ) ) {
@@ -64,6 +66,15 @@ class Loader {
 	 * @return void
 	 */
 	private static function initialize_services(): void {
+		add_action( 'plugins_loaded', [ self::class, 'bootstrap_server' ], self::SERVER_BOOTSTRAP_PRIORITY );
+	}
+
+	/**
+	 * Boot the MCP server after standalone MCP Adapter plugins have had a chance to initialize.
+	 *
+	 * @return void
+	 */
+	public static function bootstrap_server(): void {
 		new Mcp\Server_Bootstrap();
 	}
 

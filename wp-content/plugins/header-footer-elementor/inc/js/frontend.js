@@ -53,7 +53,10 @@
 					'href' === name ||
 					'xlink:href' === name ||
 					'style' === name ||
-					'formaction' === name
+					'formaction' === name ||
+					// Icons are decorative (aria-hidden); the toggle is the tab stop.
+					// Also fixes pages whose cached markup still carries tabindex.
+					'tabindex' === name
 				) {
 					node.removeAttribute( attr.name );
 				}
@@ -159,14 +162,58 @@
 			_eventClick( id );
 		}
 
-		$( '.elementor-element-' + id + ' .hfe-flyout-trigger .hfe-nav-menu-icon' ).off( 'click keyup' ).on( 'click keyup', function() {
+		// Delegated from the widget so _toggleClick()'s .off( 'click keyup' ) on the trigger can't unbind it.
+		$( '.elementor-element-' + id ).off( 'click.hfeFlyout keyup.hfeFlyout' ).on( 'click.hfeFlyout keyup.hfeFlyout', '.hfe-flyout-trigger', function( e ) {
 
-			_openMenu( id );
-		} );
+			if ( 'keyup' === e.type && ! _isActivationKey( e ) ) {
+				return;
+			}
 
-		$( '.elementor-element-' + id + ' .hfe-flyout-close' ).off( 'click keyup' ).on( 'click keyup', function() {
+			_openMenu( id, 'keyup' === e.type );
+		} ).on( 'click.hfeFlyout keyup.hfeFlyout', '.hfe-flyout-close', function( e ) {
+
+			if ( 'keyup' === e.type && ! _isActivationKey( e ) ) {
+				return;
+			}
 
 			_closeMenu( id );
+			$( '.elementor-element-' + id + ' .hfe-flyout-trigger' ).trigger( 'focus' );
+		} );
+
+		// Space would scroll the page before keyup fires.
+		$( '.elementor-element-' + id ).off( 'keydown.hfeSpace' ).on( 'keydown.hfeSpace', '.hfe-flyout-trigger, .hfe-flyout-close, .hfe-nav-menu__toggle, div.hfe-has-submenu-container', function( e ) {
+
+			if ( ' ' === e.key || 'Spacebar' === e.key ) {
+				e.preventDefault();
+			}
+		} );
+
+		// Escape closes an open flyout or dropdown and returns focus to its toggle.
+		$( document ).off( 'keydown.hfeNavEsc' + id ).on( 'keydown.hfeNavEsc' + id, function( e ) {
+
+			if ( 'Escape' !== e.key && 'Esc' !== e.key ) {
+				return;
+			}
+
+			var $flyout = $( '.elementor-element-' + id + ' .hfe-side.hfe-flyout-show' );
+
+			if ( $flyout.length ) {
+				_closeMenu( id );
+				$( '.elementor-element-' + id + ' .hfe-flyout-trigger' ).trigger( 'focus' );
+				return;
+			}
+
+			// Close the innermost open submenu first; the next Escape closes the dropdown.
+			if ( _escapeSubmenu( id ) ) {
+				e.preventDefault();
+				return;
+			}
+
+			var $toggle = $( '.elementor-element-' + id + ' .hfe-nav-menu__toggle.hfe-active-menu' ).not( '.hfe-flyout-trigger' );
+
+			if ( $toggle.length ) {
+				$toggle.trigger( 'click' ).trigger( 'focus' );
+			}
 		} );
 
 		$( '.elementor-element-' + id + ' .hfe-flyout-overlay' ).off( 'click' ).on( 'click', function() {
@@ -242,19 +289,57 @@
 
         // Acessibility functions
 
-  		$scope.find( '.parent-has-child .hfe-has-submenu-container a').attr( 'aria-haspopup', 'true' );
+		// Disclosure buttons, not menus: aria-haspopup makes Safari/VoiceOver treat them as
+		// pop-up buttons and skip the expanded/collapsed state. Removed here too for cached markup.
+  		$scope.find( '.parent-has-child .hfe-has-submenu-container, .parent-has-child .hfe-has-submenu-container a' ).removeAttr( 'aria-haspopup' );
   		$scope.find( '.parent-has-child .hfe-has-submenu-container a').attr( 'aria-expanded', 'false' );
 
+		// The submenu arrow is an icon-font glyph inside the link; hide it so it isn't read out.
+		$scope.find( '.hfe-menu-toggle' ).attr( 'aria-hidden', 'true' );
+
 		var hef_navmenu_toggle = $scope.find( '.hfe-nav-menu__toggle' );
-		hef_navmenu_toggle.attr( 'aria-haspopup', 'true' );
+		hef_navmenu_toggle.removeAttr( 'aria-haspopup' );
 		hef_navmenu_toggle.attr( 'aria-expanded', 'false' );
 
-		if ( window.matchMedia( "( max-width: 1024px )" ).matches && $( '.elementor-element-' + id ).hasClass('hfe-nav-menu__breakpoint-tablet') ) {
-			hef_navmenu_toggle.find('i').attr('aria-hidden', 'false');
-		}
-		if ( window.matchMedia( "( max-width: 768px )" ).matches && $( '.elementor-element-' + id ).hasClass('hfe-nav-menu__breakpoint-mobile') ) {
-			hef_navmenu_toggle.find('i').attr('aria-hidden', 'false');
-		}
+		// The toggle is labelled by aria-label; its icon is decorative.
+		hef_navmenu_toggle.find( 'i, svg' ).attr( 'aria-hidden', 'true' );
+
+		// Keep aria-expanded in step with submenus shown by CSS hover.
+		$scope.off( 'mouseenter.hfeNavHover mouseleave.hfeNavHover' )
+			.on( 'mouseenter.hfeNavHover', 'li.parent-has-child', function() {
+				var item = this;
+
+				if ( ! _isHoverMode( id ) ) {
+					return;
+				}
+
+				// Let the hover transition start before reading the computed style.
+				setTimeout( function() {
+					var $item = $( item );
+					var $sub  = $item.children( '.sub-menu' );
+
+					if ( $sub.length && item.matches( ':hover' ) && 'hidden' !== window.getComputedStyle( $sub[0] ).visibility ) {
+						_setSubmenuExpanded( $item, true );
+					}
+				}, 50 );
+			} )
+			.on( 'mouseleave.hfeNavHover', 'li.parent-has-child', function() {
+				var $item = $( this );
+				var $sub  = $item.children( '.sub-menu' );
+
+				// Undo an Escape dismissal unless a click/keyboard open replaced it.
+				if ( $item.data( 'hfe-esc-dismissed' ) ) {
+					$item.removeData( 'hfe-esc-dismissed' );
+
+					if ( $sub.length && 'hidden' === $sub[0].style.visibility ) {
+						$sub.css( { 'visibility': '', 'opacity': '' } );
+					}
+				}
+
+				if ( _isHoverMode( id ) && ! _isSubmenuScriptOpen( $item ) ) {
+					_setSubmenuExpanded( $item, false );
+				}
+			} );
 
   		// End of accessibility functions
 
@@ -263,8 +348,15 @@
 		// Add keyboard navigation for expandable menu
 		if ( 'expandible' === layout ) {
 			$( '.elementor-element-' + id + ' nav' ).on( 'keydown', function(e) {
+				var $menuItems = _getExpandibleFocusTargets( $( this ) );
 				var $currentElement = $( document.activeElement );
-				var $menuItems = $( this ).find( 'li > a:visible' );
+				var $currentContainer = $currentElement.closest( 'div.hfe-has-submenu-container' );
+
+				// A link inside a parent item's container maps to that container's slot.
+				if ( $currentContainer.length && $.contains( this, $currentContainer[0] ) ) {
+					$currentElement = $currentContainer;
+				}
+
 				var currentIndex = $menuItems.index( $currentElement );
 
 				switch( e.key ) {
@@ -284,6 +376,18 @@
 							$menuItems.eq( currentIndex - 1 ).focus();
 						}
 						e.preventDefault();
+						break;
+					case 'Home': // Home key - first item
+						if ( $menuItems.length ) {
+							$menuItems.first().focus();
+							e.preventDefault();
+						}
+						break;
+					case 'End': // End key - last item
+						if ( $menuItems.length ) {
+							$menuItems.last().focus();
+							e.preventDefault();
+						}
 						break;
 					case 'Tab': // Tab key
 						// Let default tab behavior work but close menu when tabbing out
@@ -312,7 +416,7 @@
 			var $this = $( this );
 
 			// Handle Enter and Space keys for submenu toggle
-			if ( e.key === 'Enter' || e.key === 'Space' ) {
+			if ( _isActivationKey( e ) ) {
 				e.preventDefault();
 				e.stopPropagation();
 			} else {
@@ -321,26 +425,29 @@
 
 		  	if( $this.parent().hasClass( 'menu-active' ) ) {
 
-		  		$this.parent().removeClass( 'menu-active' );
-		  		$this.attr( 'aria-expanded', 'false' );
+		  		// Hide this item's own submenu too, not just the siblings' ones.
+		  		_closeSubmenu( $this.parent(), id );
 
-		  		$this.parent().next().find('ul').css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
-		  		$this.parent().prev().find('ul').css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
+		  		// Close the siblings the same way the open branch does. Forcing
+		  		// inline `visibility: hidden` on them stopped hover opening them.
+		  		_closeSubmenu( $this.parent().siblings( 'li.parent-has-child' ), id );
 
-		  		$this.parent().next().find( 'div.hfe-has-submenu-container' ).removeClass( 'sub-menu-active' );
-		  		$this.parent().prev().find( 'div.hfe-has-submenu-container' ).removeClass( 'sub-menu-active' );
-			}else { 
+		  		// In hover mode _closeSubmenu() clears the inline styles, so the CSS
+		  		// :hover rule shows a submenu under the pointer again while it reads
+		  		// aria-expanded false. Hide those the way Escape does; mouseleave
+		  		// clears them, so hover still works afterwards.
+		  		if ( _isHoverMode( id ) ) {
+		  			$this.parent().find( 'li.parent-has-child' ).addBack().filter( function() {
+		  				return this.matches( ':hover' );
+		  			} ).each( function() {
+		  				$( this ).children( '.sub-menu' ).css( { 'visibility': 'hidden', 'opacity': '0' } );
+		  				$( this ).data( 'hfe-esc-dismissed', true );
+		  			} );
+		  		}
+			}else {
 
-				$this.parent().next().find('ul').css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
-		  		$this.parent().prev().find('ul').css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
-
-		  		$this.parent().next().find( 'div.hfe-has-submenu-container' ).removeClass( 'sub-menu-active' );
-		  		$this.parent().prev().find( 'div.hfe-has-submenu-container' ).removeClass( 'sub-menu-active' );
-
-				$this.parent().siblings().find( '.hfe-has-submenu-container a' ).attr( 'aria-expanded', 'false' );
-
-				$this.parent().next().removeClass( 'menu-active' );
-		  		$this.parent().prev().removeClass( 'menu-active' );
+				// Close every sibling's submenu, not just the adjacent ones.
+				_closeSubmenu( $this.parent().siblings( 'li.parent-has-child' ), id );
 
 				event.preventDefault();
 
@@ -377,18 +484,50 @@
 		$( '.elementor-element-' + id + ' li.menu-item' ).on( 'keyup', function(e){
 			var $this = $( this );
 
-	 		$this.next().find( 'a' ).attr( 'aria-expanded', 'false' );
-	 		$this.prev().find( 'a' ).attr( 'aria-expanded', 'false' );
-	  		
-	  		$this.next().find('ul').css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
-	  		$this.prev().find('ul').css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
-	  		
+			// Focus moved to this item: close every sibling's submenu, not just the
+			// adjacent ones. Clearing `menu-active` on all siblings while hiding only
+			// the adjacent ones left far submenus open but marked closed, so the next
+			// Enter on them "opened" an open submenu (Home/End jumps in Expanded).
+			_closeSubmenu( $this.siblings( 'li.parent-has-child' ), id );
 	  		$this.siblings().removeClass( 'menu-active' );
-	  		$this.next().find( 'div.hfe-has-submenu-container' ).removeClass( 'sub-menu-active' );
-		  	$this.prev().find( 'div.hfe-has-submenu-container' ).removeClass( 'sub-menu-active' );
 		  		
 		});
 	};
+
+	/**
+	 * Get the focusable items of an Expanded layout menu, in visual order.
+	 *
+	 * Parent items take focus on their `div.hfe-has-submenu-container`
+	 * (role="button"), plain items on their link. Items inside closed
+	 * submenus stay in the layout (the `ul.sub-menu` is hidden with inline
+	 * `visibility: hidden` and `height: 0`), so they are filtered out by
+	 * the computed visibility of their submenu lists.
+	 *
+	 * @since 2.9.10
+	 * @param {jQuery} $nav The expanded menu `nav` element.
+	 * @return {jQuery} Focus targets the arrow keys move between.
+	 */
+	function _getExpandibleFocusTargets( $nav ) {
+		return $nav.find( 'li' ).map( function() {
+			var $target = $( this ).children( 'div.hfe-has-submenu-container' );
+
+			if ( ! $target.length ) {
+				$target = $( this ).children( 'a' );
+			}
+
+			return $target.get( 0 );
+		} ).filter( function() {
+			if ( ! $( this ).is( ':visible' ) ) {
+				return false;
+			}
+
+			// Read visibility off the submenu lists, not the item: links animate
+			// visibility (transition: all) and read as hidden right after opening.
+			return ! $( this ).parents( 'ul.sub-menu' ).filter( function() {
+				return 'hidden' === window.getComputedStyle( this ).visibility;
+			} ).length;
+		} );
+	}
 
 	function _handle_current_menu_item_class( layout_links ) {
 		layout_links.each(
@@ -410,7 +549,157 @@
 		);
 	}
 
-	function _openMenu( id ) {
+	/**
+	 * Enter or Space. The Space key's value is " " ("Spacebar" in old browsers).
+	 */
+	function _isActivationKey( e ) {
+		return 'Enter' === e.key || ' ' === e.key || 'Spacebar' === e.key;
+	}
+
+	/**
+	 * Whether a submenu was opened by click or keyboard. Every script path that
+	 * opens one sets an inline `visibility: visible` on it; hover uses CSS only.
+	 *
+	 * @since 2.9.10
+	 * @param {jQuery} $item The parent `li.parent-has-child`.
+	 * @return {boolean}
+	 */
+	function _isSubmenuScriptOpen( $item ) {
+		var $sub = $item.children( '.sub-menu' );
+
+		return $sub.length > 0 && 'visible' === $sub[0].style.visibility;
+	}
+
+	/**
+	 * Whether the menu shows submenus on CSS hover (desktop horizontal layout,
+	 * not collapsed into the responsive dropdown).
+	 *
+	 * @since 2.9.10
+	 * @param {number|string} id Widget ID.
+	 * @return {boolean}
+	 */
+	function _isHoverMode( id ) {
+		var $widget = $( '.elementor-element-' + id );
+
+		return 'horizontal' === $widget.find( '.hfe-nav-menu' ).data( 'layout' ) && ! $widget.find( 'nav' ).hasClass( 'hfe-dropdown' );
+	}
+
+	/**
+	 * Set aria-expanded on a parent item's control and link.
+	 *
+	 * @since 2.9.10
+	 * @param {jQuery}  $item    The parent `li.parent-has-child`.
+	 * @param {boolean} expanded New state.
+	 */
+	function _setSubmenuExpanded( $item, expanded ) {
+		var value = expanded ? 'true' : 'false';
+
+		$item.children( 'div.hfe-has-submenu-container' ).attr( 'aria-expanded', value ).find( 'a' ).first().attr( 'aria-expanded', value );
+	}
+
+	/**
+	 * Close a click/keyboard-opened submenu and any open submenus inside it.
+	 *
+	 * In hover mode the inline styles are cleared rather than forced hidden, so
+	 * the CSS hover rule keeps working for the mouse afterwards.
+	 *
+	 * @since 2.9.10
+	 * @param {jQuery}        $item The parent `li.parent-has-child`.
+	 * @param {number|string} id    Widget ID.
+	 */
+	function _closeSubmenu( $item, id ) {
+		var $items = $item.add( $item.find( 'li.parent-has-child' ) );
+		var $subs  = $items.children( '.sub-menu' );
+
+		$items.removeClass( 'menu-active' );
+		$items.children( 'div.hfe-has-submenu-container' ).removeClass( 'menu-active sub-menu-active' );
+		$subs.removeClass( 'sub-menu-open' );
+
+		if ( _isHoverMode( id ) ) {
+			// Leave submenus Escape hid under the pointer hidden; mouseleave
+			// clears them. One reopened by keyboard since then closes normally.
+			$subs.filter( function() {
+				return ! ( $( this ).parent().data( 'hfe-esc-dismissed' ) && 'hidden' === this.style.visibility );
+			} ).css( { 'visibility': '', 'opacity': '', 'height': '' } );
+		} else {
+			$subs.css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
+		}
+
+		$items.each( function() {
+			_setSubmenuExpanded( $( this ), false );
+		} );
+	}
+
+	/**
+	 * Close the open submenus nested inside a parent item whose own submenu is
+	 * being closed. A nested `ul.sub-menu` with inline `visibility: visible`
+	 * stays visible (and clickable) inside a hidden parent, over the items below.
+	 *
+	 * @since 2.9.10
+	 * @param {jQuery}        $item The parent `li.parent-has-child` being closed.
+	 * @param {number|string} id    Widget ID.
+	 */
+	function _closeNestedSubmenus( $item, id ) {
+		_closeSubmenu( $item.find( 'li.parent-has-child' ), id );
+	}
+
+	/**
+	 * Escape handling for submenus. Closes the innermost click/keyboard-opened
+	 * submenu around the focus (returning focus to its parent item), and hides
+	 * any submenu shown by mouse hover until the pointer leaves it (WCAG 1.4.13).
+	 *
+	 * @since 2.9.10
+	 * @param {number|string} id Widget ID.
+	 * @return {boolean} True when a submenu was closed or dismissed.
+	 */
+	function _escapeSubmenu( id ) {
+		var $widget = $( '.elementor-element-' + id );
+		var active  = document.activeElement;
+		var handled = false;
+
+		if ( active && $.contains( $widget[0], active ) ) {
+			var $open = $( active ).parents( 'li.parent-has-child' ).filter( function() {
+				return $.contains( $widget[0], this ) && _isSubmenuScriptOpen( $( this ) );
+			} ).first();
+
+			if ( $open.length ) {
+				var focus_was_inside = $.contains( $open.children( '.sub-menu' )[0], active );
+
+				_closeSubmenu( $open, id );
+
+				if ( focus_was_inside ) {
+					$open.children( 'div.hfe-has-submenu-container' ).trigger( 'focus' );
+				}
+
+				handled = true;
+			}
+		}
+
+		if ( _isHoverMode( id ) ) {
+			$widget.find( 'li.parent-has-child' ).each( function() {
+				var $item = $( this );
+				var $sub  = $item.children( '.sub-menu' );
+
+				if ( ! $sub.length || ! this.matches( ':hover' ) || _isSubmenuScriptOpen( $item ) ) {
+					return;
+				}
+
+				if ( 'hidden' === window.getComputedStyle( $sub[0] ).visibility ) {
+					return;
+				}
+
+				// Hidden until mouseleave clears it (see the hover handlers).
+				$sub.css( { 'visibility': 'hidden', 'opacity': '0' } );
+				$item.data( 'hfe-esc-dismissed', true );
+				_setSubmenuExpanded( $item, false );
+				handled = true;
+			} );
+		}
+
+		return handled;
+	}
+
+	function _openMenu( id, from_keyboard ) {
 
 		var flyout_content = $( '#hfe-flyout-content-id-' + id );
 		var layout = $( '#hfe-flyout-content-id-' + id ).data( 'layout' );
@@ -452,7 +741,15 @@
 			}
 
 			container.addClass( 'hfe-flyout-show' );
-		}		
+		}
+
+		$( '.elementor-element-' + id + ' .hfe-flyout-trigger' ).attr( 'aria-expanded', 'true' );
+
+		if ( from_keyboard ) {
+			setTimeout( function() {
+				flyout_content.find( 'li:first-child > a, li:first-child a' ).first().trigger( 'focus' );
+			}, 100 );
+		}
 	}
 
 	function _closeMenu( id ) {
@@ -503,7 +800,9 @@
 				});
 			}
 			container.removeClass( 'hfe-flyout-show' );
-		}	
+		}
+
+		$( '.elementor-element-' + id + ' .hfe-flyout-trigger' ).removeClass( 'hfe-active-menu' ).attr( 'aria-expanded', 'false' );
 	}
 
 	function _eventClick( id ){
@@ -520,7 +819,7 @@
 
 					if( ! $this.next().hasClass( 'sub-menu-open' ) ) {
 
-						$this.find( 'a' ).attr( 'aria-expanded', 'false' );
+						$this.attr( 'aria-expanded', 'false' ).find( 'a' ).attr( 'aria-expanded', 'false' );
 
 						if( 'horizontal' !== layout ){
 
@@ -543,14 +842,16 @@
 						$this.nextAll('.sub-menu').removeClass( 'sub-menu-open' );
 						$this.nextAll('.sub-menu').css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
 						$this.nextAll('.sub-menu').css( { 'transition': 'none'} );
+						_closeNestedSubmenus( $this.parent(), id );
 					} else{
 
-						$this.find( 'a' ).attr( 'aria-expanded', 'false' );
+						$this.attr( 'aria-expanded', 'false' ).find( 'a' ).attr( 'aria-expanded', 'false' );
 						
 						$this.removeClass( 'sub-menu-active' );
 						$this.nextAll('.sub-menu').removeClass( 'sub-menu-open' );
 						$this.nextAll('.sub-menu').css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
 						$this.nextAll('.sub-menu').css( { 'transition': 'none'} );
+						_closeNestedSubmenus( $this.parent(), id );
 
 						if ( 'horizontal' !== layout ){
 
@@ -566,7 +867,7 @@
 					}		  											
 				} else {
 
-					$this.find( 'a' ).attr( 'aria-expanded', 'true' );
+					$this.attr( 'aria-expanded', 'true' ).find( 'a' ).attr( 'aria-expanded', 'true' );
 					if ( 'horizontal' !== layout ) {
 						
 						event.preventDefault();
@@ -605,6 +906,8 @@
 
 				$this.parent().parent().removeClass( 'menu-active' );
 				$this.parent().parent().next().css( { 'visibility': 'hidden', 'opacity': '0', 'height': '0' } );
+				_setSubmenuExpanded( $this.closest( 'li.menu-item' ), false );
+				_closeNestedSubmenus( $this.closest( 'li.menu-item' ), id );
 
 				if ( 'horizontal' !== layout ) {
 						
@@ -629,6 +932,7 @@
 				$this.parent().parent().addClass( 'menu-active' );
 
 				$this.parent().parent().next().css( { 'visibility': 'visible', 'opacity': '1', 'height': 'auto' } );
+				_setSubmenuExpanded( $this.closest( 'li.menu-item' ), true );
 
 				if ( 'horizontal' !== layout ) {
 						
@@ -733,7 +1037,7 @@
 		$( '.elementor-element-' + id + ' .hfe-nav-menu__toggle' ).off( 'click keyup' ).on( 'click keyup', function( event ) {
 
 			// Handle keyboard events properly
-			if ( event.type === 'keyup' && event.key !== 'Enter' && event.key !== 'Space' ) {
+			if ( event.type === 'keyup' && ! _isActivationKey( event ) ) {
 				return; // Only handle Enter and Space keys
 			}
 
@@ -744,6 +1048,10 @@
 
 			var $this = $( this );
 			var $selector = $this.next();
+
+			// Swapping the icon below replaces its markup; if focus was on the
+			// icon it would drop to <body>, so remember to restore it.
+			var had_focus = this === document.activeElement || $.contains( this, document.activeElement );
 
 			if ( $this.hasClass( 'hfe-active-menu' ) ) {
 
@@ -761,7 +1069,12 @@
 
 				$this.removeClass( 'hfe-active-menu' );
 				$this.attr( 'aria-expanded', 'false' );
-				
+
+				// Close any submenu left open inside the menu. Its inline
+				// `visibility: visible` overrides the hidden menu, so its links
+				// would stay focusable and clickable while the menu is closed.
+				_closeSubmenu( $( '.elementor-element-' + id + ' li.parent-has-child' ), id );
+
 				if ( 'yes' == full_width ){
 
 					$this.removeClass( 'hfe-active-menu-full-width' );
@@ -797,6 +1110,10 @@
 					$selector.css( 'left', sec_pos + 'px' );
 					$selector.css( 'z-index', '9999' );
 				}
+			}
+
+			if ( had_focus && this !== document.activeElement ) {
+				$this.trigger( 'focus' );
 			}
 
 			if( $( '.elementor-element-' + id + ' nav' ).hasClass( 'menu-is-active' ) ) {

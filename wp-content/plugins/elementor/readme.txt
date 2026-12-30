@@ -4,7 +4,7 @@ Tags: page builder, website builder, ai, mcp, editor
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.4.4
+Stable tag: 4.4.5
 Beta tag: 4.4.0-beta3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -244,6 +244,13 @@ Performance is a priority in every release. Atomic Elements render with a single
 6. **Motion Effects** - Add entrance animations and transitions to any element in your website to captivate visitors.
 
 == Changelog ==
+
+= 4.4.5 - 2026-12-29 =
+
+* Tweak: Added the variable type to the variable popover header
+* Fix: Improved code security enforcement across attributes and input handling [IN PROGRESS]
+* Fix: Standalone WordPress MCP Adapter may fail to load when Elementor MCP is disabled ([#37547](https://github.com/elementor/elementor/issues/37547))
+* Fix: Pro license information may not be preserved during migration to Elementor One
 
 = 4.4.4 - 2026-12-21 =
 

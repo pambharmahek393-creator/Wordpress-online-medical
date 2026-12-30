@@ -208,6 +208,26 @@ class HFE_Helper {
 	}
 
 	/**
+	 * Neutralize shortcode brackets in visitor-supplied text.
+	 *
+	 * Elementor widget output is rendered inside `the_content`, where core
+	 * `do_shortcode()` runs afterwards. Any reflected request value (such as
+	 * the search query) must have its square brackets encoded, otherwise a
+	 * visitor can execute arbitrary registered shortcodes.
+	 *
+	 * Hex entities are used on purpose: core `unescape_invalid_shortcodes()`
+	 * converts the decimal `&#91;` / `&#93;` back to brackets, which would
+	 * re-arm the payload for any later `do_shortcode()` pass.
+	 *
+	 * @since 2.9.10
+	 * @param string $text Untrusted text.
+	 * @return string Text with `[` and `]` replaced by HTML entities.
+	 */
+	public static function neutralize_shortcode_brackets( $text ) {
+		return str_replace( [ '[', ']' ], [ '&#x5B;', '&#x5D;' ], (string) $text );
+	}
+
+	/**
 	 * Provide Widget Name
 	 *
 	 * @param string $slug Module slug.
