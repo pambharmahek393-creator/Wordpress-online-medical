@@ -3,3 +3,64 @@
 		box-shadow: none;
 	}
 }
+
+.snippet-type-container {
+	--cs-snippet-type-height: 45px;
+}
+
+:is(.snippet-type-container, .styled-select-filter) .code-snippets-select {
+	block-size: 100%;
+
+	// Target the control box only (:first-of-type). The open menu is a later
+	// sibling div; matching it here would clamp and flex-row the option list.
+	> div:first-of-type {
+		border-color: var(--cs-color-border);
+		min-block-size: var(--cs-snippet-type-height);
+		block-size: var(--cs-snippet-type-height);
+		max-block-size: var(--cs-snippet-type-height);
+	}
+
+	> div:first-of-type > div:first-child {
+		padding-block: 0;
+	}
+}
+
+.styled-select-filter {
+	--cs-snippet-type-height: var(--cs-control-height);
+
+	min-inline-size: 0;
+	inline-size: 175px;
+	max-inline-size: 100%;
+
+	&-status {
+		inline-size: 155px;
+	}
+
+	.badge {
+		max-inline-size: 100%;
+		overflow: hidden;
+		display: inline-block;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		line-height: 24px;
+		vertical-align: middle;
+	}
+}
+
+.snippet-type-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-flow: row;
+	gap: 2em;
+
+	.snippet-type-option-main {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.small-badge {
+		margin-inline-start: 0.5em;
+	}
+}

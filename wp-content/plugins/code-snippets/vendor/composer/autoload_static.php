@@ -43,6 +43,10 @@ class ComposerStaticInit118984772f6b448937a6130f407c8a8b
     );
 
     public static $classMap = array (
+        'Code_Snippets\\AI_Bridge\\AI_Bridge' => __DIR__ . '/../..' . '/php/AI_Bridge/AI_Bridge.php',
+        'Code_Snippets\\AI_Bridge\\Yolo_Api' => __DIR__ . '/../..' . '/php/AI_Bridge/Yolo_Api.php',
+        'Code_Snippets\\API\\Crash_Recorder' => __DIR__ . '/../..' . '/php/API/Crash_Recorder.php',
+        'Code_Snippets\\API\\Snippets_Contract' => __DIR__ . '/../..' . '/php/API/Snippets_Contract.php',
         'Code_Snippets\\Admin\\Bootstrap_Admin' => __DIR__ . '/../..' . '/php/Admin/Bootstrap_Admin.php',
         'Code_Snippets\\Admin\\Contextual_Help' => __DIR__ . '/../..' . '/php/Admin/Contextual_Help.php',
         'Code_Snippets\\Admin\\Feedback_Error_Capture' => __DIR__ . '/../..' . '/php/Admin/Feedback_Error_Capture.php',
@@ -104,6 +108,12 @@ class ComposerStaticInit118984772f6b448937a6130f407c8a8b
         'Code_Snippets\\Model\\Model' => __DIR__ . '/../..' . '/php/Model/Model.php',
         'Code_Snippets\\Model\\Snippet' => __DIR__ . '/../..' . '/php/Model/Snippet.php',
         'Code_Snippets\\Plugin' => __DIR__ . '/../..' . '/php/Plugin.php',
+        'Code_Snippets\\Power_Up\\AI_Item' => __DIR__ . '/../..' . '/php/Power_Up/AI_Item.php',
+        'Code_Snippets\\Power_Up\\Power_Up' => __DIR__ . '/../..' . '/php/Power_Up/Power_Up.php',
+        'Code_Snippets\\Power_Up\\Power_Up_Item' => __DIR__ . '/../..' . '/php/Power_Up/Power_Up_Item.php',
+        'Code_Snippets\\Power_Up\\Pro_Item' => __DIR__ . '/../..' . '/php/Power_Up/Pro_Item.php',
+        'Code_Snippets\\Power_Up\\TranslateWP_Item' => __DIR__ . '/../..' . '/php/Power_Up/TranslateWP_Item.php',
+        'Code_Snippets\\REST_API\\AI_Bridge\\AI_Bridge_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/AI_Bridge/AI_Bridge_REST_Controller.php',
         'Code_Snippets\\REST_API\\Cloud\\Cloud_Snippets_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/Cloud/Cloud_Snippets_REST_Controller.php',
         'Code_Snippets\\REST_API\\Feedback\\Feedback_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/Feedback/Feedback_REST_Controller.php',
         'Code_Snippets\\REST_API\\Import\\File_Import_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/Import/File_Import_REST_Controller.php',
@@ -113,6 +123,7 @@ class ComposerStaticInit118984772f6b448937a6130f407c8a8b
         'Code_Snippets\\REST_API\\Import\\Plugins\\Plugin_Importer' => __DIR__ . '/../..' . '/php/REST_API/Import/Plugins/Plugin_Importer.php',
         'Code_Snippets\\REST_API\\Import\\Plugins_Import_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/Import/Plugins_Import_REST_Controller.php',
         'Code_Snippets\\REST_API\\Network_Scope' => __DIR__ . '/../..' . '/php/REST_API/Network_Scope.php',
+        'Code_Snippets\\REST_API\\Power_Up\\Power_Up_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/Power_Up/Power_Up_REST_Controller.php',
         'Code_Snippets\\REST_API\\Preferences\\Demos_Seen_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/Preferences/Demos_Seen_REST_Controller.php',
         'Code_Snippets\\REST_API\\Preferences\\Preference_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/Preferences/Preference_REST_Controller.php',
         'Code_Snippets\\REST_API\\Preferences\\Snippet_View_REST_Controller' => __DIR__ . '/../..' . '/php/REST_API/Preferences/Snippet_View_REST_Controller.php',

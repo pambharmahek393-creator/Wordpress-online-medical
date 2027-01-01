@@ -6,6 +6,10 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    'Code_Snippets\\AI_Bridge\\AI_Bridge' => $baseDir . '/php/AI_Bridge/AI_Bridge.php',
+    'Code_Snippets\\AI_Bridge\\Yolo_Api' => $baseDir . '/php/AI_Bridge/Yolo_Api.php',
+    'Code_Snippets\\API\\Crash_Recorder' => $baseDir . '/php/API/Crash_Recorder.php',
+    'Code_Snippets\\API\\Snippets_Contract' => $baseDir . '/php/API/Snippets_Contract.php',
     'Code_Snippets\\Admin\\Bootstrap_Admin' => $baseDir . '/php/Admin/Bootstrap_Admin.php',
     'Code_Snippets\\Admin\\Contextual_Help' => $baseDir . '/php/Admin/Contextual_Help.php',
     'Code_Snippets\\Admin\\Feedback_Error_Capture' => $baseDir . '/php/Admin/Feedback_Error_Capture.php',
@@ -67,6 +71,12 @@ return array(
     'Code_Snippets\\Model\\Model' => $baseDir . '/php/Model/Model.php',
     'Code_Snippets\\Model\\Snippet' => $baseDir . '/php/Model/Snippet.php',
     'Code_Snippets\\Plugin' => $baseDir . '/php/Plugin.php',
+    'Code_Snippets\\Power_Up\\AI_Item' => $baseDir . '/php/Power_Up/AI_Item.php',
+    'Code_Snippets\\Power_Up\\Power_Up' => $baseDir . '/php/Power_Up/Power_Up.php',
+    'Code_Snippets\\Power_Up\\Power_Up_Item' => $baseDir . '/php/Power_Up/Power_Up_Item.php',
+    'Code_Snippets\\Power_Up\\Pro_Item' => $baseDir . '/php/Power_Up/Pro_Item.php',
+    'Code_Snippets\\Power_Up\\TranslateWP_Item' => $baseDir . '/php/Power_Up/TranslateWP_Item.php',
+    'Code_Snippets\\REST_API\\AI_Bridge\\AI_Bridge_REST_Controller' => $baseDir . '/php/REST_API/AI_Bridge/AI_Bridge_REST_Controller.php',
     'Code_Snippets\\REST_API\\Cloud\\Cloud_Snippets_REST_Controller' => $baseDir . '/php/REST_API/Cloud/Cloud_Snippets_REST_Controller.php',
     'Code_Snippets\\REST_API\\Feedback\\Feedback_REST_Controller' => $baseDir . '/php/REST_API/Feedback/Feedback_REST_Controller.php',
     'Code_Snippets\\REST_API\\Import\\File_Import_REST_Controller' => $baseDir . '/php/REST_API/Import/File_Import_REST_Controller.php',
@@ -76,6 +86,7 @@ return array(
     'Code_Snippets\\REST_API\\Import\\Plugins\\Plugin_Importer' => $baseDir . '/php/REST_API/Import/Plugins/Plugin_Importer.php',
     'Code_Snippets\\REST_API\\Import\\Plugins_Import_REST_Controller' => $baseDir . '/php/REST_API/Import/Plugins_Import_REST_Controller.php',
     'Code_Snippets\\REST_API\\Network_Scope' => $baseDir . '/php/REST_API/Network_Scope.php',
+    'Code_Snippets\\REST_API\\Power_Up\\Power_Up_REST_Controller' => $baseDir . '/php/REST_API/Power_Up/Power_Up_REST_Controller.php',
     'Code_Snippets\\REST_API\\Preferences\\Demos_Seen_REST_Controller' => $baseDir . '/php/REST_API/Preferences/Demos_Seen_REST_Controller.php',
     'Code_Snippets\\REST_API\\Preferences\\Preference_REST_Controller' => $baseDir . '/php/REST_API/Preferences/Preference_REST_Controller.php',
     'Code_Snippets\\REST_API\\Preferences\\Snippet_View_REST_Controller' => $baseDir . '/php/REST_API/Preferences/Snippet_View_REST_Controller.php',

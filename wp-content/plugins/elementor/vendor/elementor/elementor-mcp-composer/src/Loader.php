@@ -6,6 +6,7 @@ use Elementor\MCP\Composer\Admin\ConsentController;
 use Elementor\MCP\Composer\Admin\CredentialsController;
 use Elementor\MCP\Composer\Admin\McpSettingsController;
 use Elementor\MCP\Composer\Admin\TestController;
+use Elementor\MCP\Composer\Auth\Mcp_Bearer_Authenticator;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
@@ -36,11 +37,15 @@ class Loader {
 	 */
 	public static function define_constants(): void {
 		if ( ! defined( 'ELEMENTOR_MCP_COMPOSER_VERSION' ) ) {
-			define( 'ELEMENTOR_MCP_COMPOSER_VERSION', '1.0.24' );
+			define( 'ELEMENTOR_MCP_COMPOSER_VERSION', '1.0.25' );
 		}
 
 		if ( ! defined( 'ELEMENTOR_MCP_ONBOARDING_FASTLANE' ) ) {
 			define( 'ELEMENTOR_MCP_ONBOARDING_FASTLANE', true );
+		}
+
+		if ( ! defined( 'ELEMENTOR_MCP_ACTION_TOKEN_ISSUER' ) ) {
+			define( 'ELEMENTOR_MCP_ACTION_TOKEN_ISSUER', 'https://mcp.elementor.com' );
 		}
 
 		if ( ! defined( 'ELEMENTOR_MCP_COMPOSER_PATH' ) && function_exists( 'plugin_dir_path' ) ) {
@@ -66,6 +71,10 @@ class Loader {
 	 * @return void
 	 */
 	private static function initialize_services(): void {
+		if ( Mcp\Server_Bootstrap::is_default_server_enabled() ) {
+			Mcp_Bearer_Authenticator::instance();
+		}
+
 		add_action( 'plugins_loaded', [ self::class, 'bootstrap_server' ], self::SERVER_BOOTSTRAP_PRIORITY );
 	}
 

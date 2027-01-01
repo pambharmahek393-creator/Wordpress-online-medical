@@ -4,7 +4,7 @@ Tags: page builder, website builder, ai, mcp, editor
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.4.5
+Stable tag: 4.4.6
 Beta tag: 4.4.0-beta3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -244,6 +244,10 @@ Performance is a priority in every release. Atomic Elements render with a single
 6. **Motion Effects** - Add entrance animations and transitions to any element in your website to captivate visitors.
 
 == Changelog ==
+
+= 4.4.6 - 2026-12-30 =
+
+* Tweak: Improved compatibility with the WordPress MCP Adapter
 
 = 4.4.5 - 2026-12-29 =
 
